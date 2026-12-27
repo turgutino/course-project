@@ -47,7 +47,25 @@ server/
 analysis-python.cmd
 recovery-tests.cmd
 setup-api-key.cmd
-tools/setup_env_interactive.ps1
+tools/
+
+# Superseded Phase 1 working notes & pre-pivot drafts (kept locally, excluded until Phase 2 rewrite)
+PLAN.md
+PLAN_v2.md
+REPORT_E2.md
+PROJECT_STATUS.md
+RESULTS_AT_A_GLANCE.md
+FRAMEWORK_DESIGN.md
+RESEARCH.md
+THESIS_OUTLINE.md
+REPRODUCE.md
+deliverables/
+thesis/ch0*.md
+thesis/README.md
+thesis/references.md
+literature/.timer_*
+literature/IDEAS.md
+literature/REPORT_2026-10-14.md
 
 # OS / editor artifacts
 .DS_Store

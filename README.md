@@ -40,10 +40,9 @@ Source: [`runs_agent/costbench_edge_cloud_20261227_151301.md`](runs_agent/costbe
 | `tests_routerkit/` | Unit & integration test suite (**54 tests, 0 failures**) |
 | `experiments/` | Reproducible experiment scripts (`agent_multimodel_lrb.py`, `agent_costbench_real.py`, Phase 1 scripts, `CARDS.md`) |
 | `runs_agent/`, `runs_lrb/`, `runs_e0/` | Primary experiment output tables |
-| `thesis/` | Thesis chapter drafts (`ch00..ch05`), BibTeX references, and figure generation scripts (`make_agent_figures.py`) |
-| `literature/` | Structured literature log (`LOG.md`), index (`INDEX.md`), and paper notes |
+| `thesis/` | Reproducible figure scripts (`make_agent_figures.py`, `make_fig4_4.py`), verified figures (`thesis/figures/`), and BibTeX references (`references.bib`) |
+| `literature/` | Structured science log (`LOG.md`), literature index (`INDEX.md`), and paper notes (`notes/`) |
 | `configs/` | Configuration templates (`agent_endpoints.example.toml`, `lrb_*.toml`) |
-| `deliverables/` | Opening-report proposal and defence slide generators |
 
 ---
 
