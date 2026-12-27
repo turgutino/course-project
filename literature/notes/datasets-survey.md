@@ -1,0 +1,42 @@
+# Ready-made routing datasets: survey (2026-10-19)
+
+Read status: READ from primary sources: Hugging Face API metadata (license tags, file sizes, gated flag) and dataset cards / GitHub READMEs fetched with curl. NOT done: downloading any data, opening rows, verifying counts against the files, checking licenses beyond the tags and READMEs. Numbers below are what the cards claim.
+
+Need (from our plan): per-(query, model) records with correctness, cost/tokens, ideally raw outputs and a cheap-to-expensive model range, license that allows course/research use. None of these has token logprobs, so any logprob/hidden-state signal must be recomputed by us by re-running small models on the prompts.
+
+| Dataset | Where | Size | Models / queries | Fields | License (as found) | Notes |
+|---|---|---|---|---|---|---|
+| LLMRouterBench | HF NPULH/LLMRouterBench (bench-release.tar.gz) ; code github.com/ynulihao/LLMRouterBench | 1.28 GB | 33 models, 21 datasets, about 391k instances. Two pools: 20 lightweight 7-9B models on 15 datasets; 13 flagship models (GPT-5, Gemini-2.5, Claude-4, DeepSeek...) on 10 datasets with prices | origin_query, prompt, prediction (raw output), ground_truth, score, prompt_tokens, completion_tokens, cost | MIT (README badge) | Best all-round candidate. Ships adapters for 10 router baselines and Best Single / Oracle / Gain@B / Gap@O metrics. Findings Of ACL 2026. Many outputs are long reasoning traces. Data tarball not opened. |
+| SPROUT | HF CARROT-LLM-Routing/SPROUT (+ SPROUT-o3mini) | 0.58 GB | 10k-100k rows; about 14 models from 1B to 405B (Llama-3.x, Granite, GPT-4o, GPT-4o-mini, Claude 3.5 Sonnet, Titan) | prompt, golden_answer, per-model response, judge_response, score, num_input_tokens, num_output_tokens | no license tag on HF (to check) | Wide cheap-to-expensive range with token counts; scores partly by LLM judge. |
+| RouterBench | HF withmartian/routerbench ; code github.com/withmartian/routerbench | 0-shot 100 MB, 5-shot 171 MB, raw 1.2 GB | 11 LLMs, over 30k prompts (405k inferences) from MMLU, GSM8K, MBPP, Hellaswag, Winogrande, MT-Bench... | prompt, response, estimated cost, performance score | none on the card (to check) | The classic. Known issue: 94.9% near-ties (Routing Collapse paper, read earlier). |
+| RouterEval | HF linggm/RouterEval ; github.com/MilkThink-Lab/RouterEval | router_dataset.zip 267 MB (ready-to-use); leaderboard_score 84 MB; full_data about 400 GB | 8,500+ LLMs, 12 evaluations, 200M+ records; candidate pools of 3-5 (easy) or 10-1000 (hard) | scores per model per query (from leaderboards), embeddings, prompts; raw answers only in full_data | MIT | Huge model diversity but mostly leaderboard scores, no cost; EMNLP Findings 2025. |
+| EmbedLLM | HF RZ412/EmbedLLM | 34 GB (train.csv 2.7 GB; embeddings 20 GB) | correctness matrix over many models and questions | correctness only | Apache-2.0 | Only correctness; no outputs or cost. |
+| LLM Routing Response Bank | HF Lurume/llm-routing-response-bank | 5.6 GB | 5 frontier models (deepseek-v4-pro/flash, glm-5.3, glm-5-3-flash, kimi-k2.7-code) x 13,315 tasks: MMLU-Pro 11,904, LiveCodeBench 967, GPQA 166 (hash only), AIME 22 | responses text, binary score, token usage, official billing USD | "other" (custom terms, to read) | Real billing and natural cheap/expensive pairs (pro vs flash). Few models; new (2026-09), little independent use. |
+| RouterArena | HF RouteWorks/RouterArena | 4 MB | 8,400 queries, 9 domains, 44 categories, difficulty (Bloom) labels | questions, options, answers, difficulty | none on the card | Queries only, no model outputs; useful as an evaluation query set. |
+| xRouteBench | HF ulab-ai/xRouteBench | 47 MB | several configs (generic LLM routing, memory, timeseries, video, multimodal) with candidate-model price table | not inspected | none on the card | Part of the LLMRouter library (UIUC); row contents not verified. |
+| diversity-router-data | HF yuhan-nlp/diversity-router-data | 1.5 GB | 18 models, open-ended generation | diversity scores | Apache-2.0 | Different goal (sample diversity); not relevant. |
+| cascade-router-gemini-rollouts | HF whisperle/cascade-router-gemini-rollouts | 0.25 GB | Gemini cascades | rollouts | other | Peripheral. |
+
+Also known (not fetched): MixInstruct (100k/5k/5k, 11 open models, RouterDC/LLM-Blender), RouteLLM Chatbot-Arena preference data (pairwise preferences, not correctness), GraphRouter data, VL-RouterBench (KinghtH/VL-RouterBench, vision), optillm-router-dataset (Apache-2.0, 30 MB, single model).
+
+## Assessment (mine, not the papers')
+1. LLMRouterBench is the best primary testbed: MIT, raw outputs, token counts and cost, a pool of 20 small models (7-9B) that matches what we can run, a flagship pool with real prices for the cost stage, and ready baselines/metrics. Its own finding is that leading routers cluster close together and stay below Oracle (routing plateau).
+2. SPROUT and RouterBench are good second testbeds for cross-dataset checks (different models and tasks). Check licenses first.
+3. RouterEval's router_dataset (267 MB, MIT) is a cheap third testbed with a very different design (leaderboard models).
+4. The Lurume bank is interesting for the cost stage (real USD billing, flash/pro pairs) but has only 5 models.
+5. None gives token logprobs. If our signal is the Decider/StartLux confidence on the query, no logprobs are needed. For post-generation signals (token margin, entropy) we must re-run small models on the prompts ourselves.
+6. E1 (our own pool table) may be unnecessary: routing headroom (oracle minus best single) can be computed directly from LLMRouterBench/SPROUT/RouterBench once downloaded. That saves GPU time.
+
+## Open checks before relying on any of them
+- Licenses of SPROUT and RouterBench (no tag found); terms of the Lurume bank.
+- Open the actual rows: field names, label quality (LLM-judge vs exact match), truncation and format failures (Unsolvability Ceiling paper warns about label artifacts).
+- Compute for each: Best Single, Oracle, gap, near-tie rate, fraction unsolvable, before building anything on it.
+- Contamination: all are public benchmarks that models may have seen.
+
+
+## Result: headroom measured on LLMRouterBench (2026-10-19; scripts experiments/lrb_compact.py, lrb_headroom.py, lrb_pairs.py; tables in runs_lrb/)
+Archive downloaded from HF (1,283,503,080 bytes), sha256 b79f8cde...c8f1 matched the value HF reports; extracted to data/llmrouterbench (700 JSON files, 548,059 records, 0 unreadable). Record fields verified on a real file: index, origin_query, prompt, prompt_tokens, completion_tokens, cost, score, prediction, ground_truth, raw_output.
+1. Many-model Oracle (complete cases, 20 light 7-9B models; flagship pool = all other models except the openrouter router): oracle - best single is +0.19 to +0.21 on average (light: 22 dataset/splits, 15,480 queries; flagship: 18, 15,195). This is an UPPER bound inflated by taking the max over many noisy models, and the paper itself reports that real routers stay far below it.
+2. One cheap vs one expensive model (Qwen3-8B vs gpt-5, 9 datasets, 3,800+ queries): an ideal router gains only +3.3 accuracy points over always-gpt-5 (query-weighted), but saves 29.1% of cost at equal or better accuracy (cheap model tried first, escalate on failure, paying for both on failures). Against gemini-2.5-flash: +8.4 points, 15.8% saving. Against deepseek-v3-0324: +8.3 points but the cascade costs MORE (-25%), because the benchmark's hosted price of Qwen3-8B with long thinking traces (about 3.7k completion tokens per query on MMLU-Pro) is above that of the expensive model.
+3. Consequence: the opportunity is mainly cost saving at equal quality plus a few accuracy points; "cheap" is only cheap if it is cheap in tokens. Accuracy-first routing across many diverse models has the larger raw headroom but also the largest gap between ideal and achievable.
+Data caveats found: duplicated origin_query within one model file (korbench 800, tau2 1332, finqa 180, mmlupro_1000 105...), so aligning by query text is not safe for those datasets and I kept the first occurrence (alignment by `index` still to be checked); arenahard datasets have non-binary (judge) scores; unsolvable queries are large for some datasets (HLE 48%, ARC-AGI 36%, arenahard_coding 38% for light models); the 'flagship' pool differs from the paper's 13 models (extra models such as gpt-4.1, glm-4.6, kimi-k2, claude-opus-4.1; humaneval has only 2 flagship models).

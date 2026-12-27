@@ -1,0 +1,27 @@
+# Example multi-model endpoint configuration for routerkit.agent (NO SECRETS HERE).
+# Copy to configs/agent_endpoints.local.toml (never commit secrets) and export
+# the referenced environment variables before running --backend openai.
+
+[endpoints.cheap_8b]
+api_model_id = "deepseek-chat"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+supports_logprobs = true
+temperature = 0.0
+max_tokens = 256
+
+[endpoints.deepseek_v41_flash]
+api_model_id = "deepseek-v4.1-flash"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+supports_logprobs = true
+temperature = 0.0
+max_tokens = 256
+
+[endpoints.frontier]
+api_model_id = "deepseek-reasoner"
+base_url = "https://api.deepseek.com/v1"
+api_key_env = "DEEPSEEK_API_KEY"
+supports_logprobs = false
+temperature = 0.0
+max_tokens = 512

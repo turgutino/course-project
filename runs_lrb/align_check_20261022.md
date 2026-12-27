@@ -1,0 +1,32 @@
+| dataset/split | models | rows/model (median) | idx unique per model | qhash unique per model | cross-model idx->qhash agreement | verdict |
+|---|---|---|---|---|---|---|
+| aime/hybrid | 37 | 60 | True | True | 1.0000 | OK (align by index) |
+| arc-agi/v1 | 16 | 400 | True | True | 1.0000 | OK (align by index) |
+| arcc/test | 20 | 1172 | True | False | 1.0000 | OK (align by index) |
+| arenahard/test | 34 | 750 | True | True | 1.0000 | OK (align by index) |
+| arenahard_coding/test | 33 | 253 | True | True | 1.0000 | OK (align by index) |
+| arenahard_creative_writing/test | 33 | 250 | True | True | 1.0000 | OK (align by index) |
+| arenahard_math/test | 33 | 247 | True | True | 1.0000 | OK (align by index) |
+| bbh/test | 20 | 1080 | True | True | 1.0000 | OK (align by index) |
+| emorynlp/test | 20 | 697 | True | False | 1.0000 | OK (align by index) |
+| finqa/test | 20 | 1147 | True | False | 1.0000 | OK (align by index) |
+| gpqa/test | 37 | 198 | True | True | 1.0000 | OK (align by index) |
+| hle/subset_500 | 14 | 500 | True | True | 1.0000 | OK (align by index) |
+| hle/test | 14 | 2158 | True | True | 1.0000 | OK (align by index) |
+| humaneval/test | 22 | 164 | True | True | 1.0000 | OK (align by index) |
+| kandk/test | 20 | 700 | True | True | 1.0000 | OK (align by index) |
+| korbench/test | 20 | 1250 | True | False | 1.0000 | OK (align by index) |
+| livecodebench/test | 37 | 1055 | True | True | 1.0000 | OK (align by index) |
+| livemathbench/test | 34 | 121 | True | True | 1.0000 | OK (align by index) |
+| math500/test | 20 | 500 | True | True | 1.0000 | OK (align by index) |
+| mathbench/test | 20 | 150 | True | True | 1.0000 | OK (align by index) |
+| mbpp/test | 20 | 974 | True | False | 1.0000 | OK (align by index) |
+| medqa/test | 20 | 1273 | True | True | 1.0000 | OK (align by index) |
+| meld/test | 20 | 1232 | True | False | 1.0000 | OK (align by index) |
+| mmlupro/test_1000 | 35 | 1001 | True | False | 1.0000 | OK (align by index) |
+| mmlupro/test_3000 | 14 | 3000 | True | True | 1.0000 | OK (align by index) |
+| simpleqa/subset_500 | 14 | 500 | True | True | 1.0000 | OK (align by index) |
+| simpleqa/test | 14 | 4326 | True | True | 1.0000 | OK (align by index) |
+| swe-bench/verified | 14 | 500 | True | True | 1.0000 | OK (align by index) |
+| tau2/test | 12 | 278 | True | False | 1.0000 | OK (align by index) |
+| winogrande/valid | 20 | 1267 | True | True | 1.0000 | OK (align by index) |

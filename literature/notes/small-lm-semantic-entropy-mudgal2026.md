@@ -1,0 +1,13 @@
+# Can Small Language Models Know What They Don't Know? Semantic Entropy as a Confidence Signal for Sub-3B Parameter Models (Mudgal; arXiv 2609.20824, submitted 21 Jul 2026)
+
+Read status: PARTIAL by proxy. A fetch agent read the abstract page and the HTML full text (v1) on 2026-10-30 and reported page text (numbers and wording below come from that text); the PDF and the figure images were not seen, so statements that rest on figures are marked. Single author; the arXiv listing title ("Do small language models know what they don't know?") differs from the printed title above.
+
+## What it shows
+- Seven small-model to expert pairs (Qwen2.5 0.5B-3B, Llama-3.2 1B-3B, SmolLM2 360M-1.7B, Gemma3 1B-4B, two cross-family pairs to Phi-3.5-mini), five SHORT-ANSWER datasets (BoolQ, HellaSwag, ARC-Challenge, ARC-Easy, WinoGrande); 20-50 examples per cell; 15 calibration examples per dataset; temperature 0.7 sampling. No reasoning / thinking models (no Qwen3).
+- Mean token entropy is about zero (below 0.01 bits) in 32 of 35 cells by the paper's count (33 by its own table as extracted) for both correct and wrong answers (correct-vs-wrong split only in a figure, not seen). The explanation offered: answers are 2-5 tokens ("A", "Yes") emitted at probability above 0.999.
+- Semantic entropy (5 samples) routing to the expert gives accuracy gains up to +50 points in single cells (SmolLM 360M to Phi on ARC), +22.0 average for cross-family pairs, +6.8 for same-family; no cost saving: semantic routing used more tokens than the baseline in all 35 cells (about 6x compute for 360M routing to 3.8B). No AUROC, no significance tests, no compute-matched baseline; the author calls the results exploratory and says differences under 10 points are not established.
+- MaxProb / ProbGap signals are defined but no results appear in the text.
+
+## Relevance and how it fits our results
+- It does NOT contradict our finding. Their entropy blindness is for 2-5 token answers of sub-3B models under sampling; ours is a reasoning model (Qwen3-8B) with outputs of up to 16k tokens, where we aggregate over thousands of tokens (13 features, whole output and last 256 tokens) and obtain AUROC 0.85-0.86; our Q3 ablation showed which feature groups matter. The two settings share the fact that a plain single-token entropy is a weak signal for short answers: a limitation to mention (our method needs long outputs; for short multiple-choice answers the sampled-consistency signal is more promising but costs extra generations).
+- Their weakness (tiny samples, no CIs, no cost accounting) is the contrast with our honest protocol.

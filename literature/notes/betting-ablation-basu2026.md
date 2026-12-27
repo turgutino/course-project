@@ -1,0 +1,15 @@
+# Cross-Domain Uncertainty Quantification for Selective Prediction: A Comprehensive Bound Ablation with Transfer-Informed Betting (Basu; arXiv 2603.08907, 9 Mar 2026)
+
+Read status: PARTIAL by proxy. A fetch agent read the abstract page and about 39k of 88.5k characters of the HTML verbatim (cut off in Proposition 2); the rest only as a tool summary that contradicts itself in places (marked [S] below); the PDF returned no readable text. Single author. Supplementary Lean 4 proofs are claimed, not checked.
+
+## Setting
+Agent caching: a classifier serves a cached response when its confidence is above tau and defers to an LLM otherwise. Risk R(tau) = P(wrong and served from cache) ("unsafe cache hit" rate); a threshold is chosen scanning thresholds with a valid bound and a valid multiple-testing correction so that P(R(tau*) <= alpha) >= 1 - delta (Proposition 1). Different risk from ours (marginal unsafe-hit rate, not accuracy loss against an expensive model), same selection principle (fixed-sequence / Learn-then-Test over a threshold grid).
+
+## Content
+- Nine bound families compared: Hoeffding + union bound, empirical Bernstein + union bound, LTT + Hoeffding, LTT + empirical Bernstein, Wasserstein DRO, CVaR, Clopper-Pearson + LTT, WSR betting + LTT, PAC-Bayes-lambda with a source prior. The abstract claims WSR betting with LTT gives the tightest non-transfer bounds across the four datasets (intent-classification data: MASSIVE n = 1,102, NyayaBench n = 280, CLINC-150, Banking77; the last two with synthetic confidences [S]). Abstract numbers: on MASSIVE at alpha = 0.10 LTT removes the ln K penalty (94.0% guaranteed coverage against 73.8% for Hoeffding + union bound).
+- Transfer-Informed Betting (TIB): the betting wealth process is warm-started with a source domain's risk and variance estimates blended into the running mean and variance with weight n_eff / (n_eff + t) (n_eff = 50 default). Claimed valid for any source-target divergence (source statistics treated as fixed constants, so the bets stay predictable); dominance over plain WSR only proved for identical domains; the effect fades as O(n_eff / (n_eff + n)). On NyayaBench (134 calibration queries) the abstract reports 18.5% guaranteed coverage, 5.4x the LTT + Hoeffding baseline; a summary says TIB ties WSR + LTT there (unverified), i.e. the gain may come from betting, not from the transfer.
+- Stated limits: per-class guarantees need about 120 or more calibration examples per class [S]; i.i.d. calibration assumed.
+
+## Relevance
+1. Confirms that WSR betting with fixed-sequence selection is a standard, strong choice for threshold guarantees (our X20 / X22 setup is this recipe applied to cascade accuracy loss): the guarantee is not a new method.
+2. TIB is a candidate remedy for our weakest point (thresholds do not transfer across task types; Q9 / Q10): warm-start the bet with the loss statistics of the other task types so that fewer target-task labels are needed. Not tested by us; the claimed benefit over plain betting is unverified in the paper text read (X23 proposal in CARDS.md).

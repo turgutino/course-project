@@ -1,0 +1,18 @@
+01:18:14 chain started TS=20261015_011814
+01:19:17 env: torch 2.14.1+cu126 cuda True transformers 5.19.0
+01:19:19 === startlux ===
+01:19:19 startlux uses venv envs/startlux (transformers 5.8.1)
+01:19:27 startlux fast kernels: active
+fast kernels: active
+images: yes
+01:20:31 startlux pilot exit=0 : PASS rows_ok=5 errors=0 acc=1.000
+01:20:57 startlux full exit=0 : PASS rows_ok=231 errors=0 acc=0.848
+01:21:21 startlux rev exit=0 : PASS rows_ok=139 errors=0 acc=0.827
+01:21:22 startlux report: /root/autodl-tmp/turgutino/projects/course-project/runs/e0/startlux_report_20261015_011814.md
+01:21:22 === strands ===
+01:21:22 strands uses venv envs/decider
+01:32:35 strands pilot exit=0 : PASS rows_ok=5 errors=0 acc=1.000
+01:33:13 strands full exit=0 : PASS rows_ok=231 errors=0 acc=0.779
+01:33:45 strands rev exit=0 : PASS rows_ok=139 errors=0 acc=0.791
+01:33:46 strands report: /root/autodl-tmp/turgutino/projects/course-project/runs/e0/strands_report_20261015_011814.md
+01:33:46 chain finished

@@ -1,0 +1,3 @@
+fig4_1_savings: cascade A, C: runs_lrb/evalranked_20261030_193419.md; dataset-only: x8_dataset_20261024_180848.md; random: Q8 analytic (CARDS.md)
+fig4_2_price: runs_lrb/x5_20261024_183657.md, tolerance 5 points
+fig4_3_guarantee: runs_lrb/x17_20261024_212654.md (plain), x20_20261030_210425.md (8-bet fixed-sequence, union bound), x22b_20261030_215554.md (plug-in)

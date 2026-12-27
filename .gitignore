@@ -1,0 +1,56 @@
+# Secrets and local environment configuration (NEVER commit)
+.env
+.env.*
+configs/agent_endpoints.local.toml
+*.key
+*.pem
+
+# Python virtual environments and caches
+env_decider/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Large datasets, model weights, and API disk cache
+data/
+models_local/
+runs_agent/cache/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Third-party repositories (clone separately per README)
+external/
+
+# Local Windows wrappers and internal/private workspace artifacts
+.claude/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+AUTONOMY.md
+CLAUDE_HISTORY_DIGEST.md
+CLAUDE_CURRENT_HISTORY_DIGEST.md
+transcript_images/
+recovery/
+RECOVERY_STATUS.md
+HANDOVER_*.md
+SUPERVISOR_QUESTIONS.md
+DOWNLOAD_REQUEST.md
+SESSION_LOG.md
+server/
+analysis-python.cmd
+recovery-tests.cmd
+setup-api-key.cmd
+tools/setup_env_interactive.ps1
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp

@@ -1,0 +1,22 @@
+# Calibrated Decisions at Scale: Converting Police Crash Narratives into Probabilistic Crash Variables with a System One Model (Jev) (arXiv 2609.24052v1, 2026-09-21)
+
+Authors: Amir Rafe, Subasish Das (Texas State University). Preprint submitted to Elsevier. This is an INDEPENDENT application study of TypeSafe's Jev (the model Strands Decider imitates), not of Decider itself.
+Read status: PARTIAL: highlights, abstract, introduction, background start (lines 1-230), results text on output grid, calibration verdict and recalibration (lines 920-965, 1236-1245, 1440-1451) of 48 pages (211K characters). NOT read: methods details, review-budget derivation, frontier-model comparison details, the safety-diagnosis analysis, appendices.
+Date read: 2026-10-14
+Link: https://arxiv.org/abs/2609.24052
+
+## What they did (verified)
+Coded Texas crash narratives with a typed Jev schema (10-question screen over 499,500 narratives; 27-question schema on 195,857) and audited probabilities against coded fields and against 2,416 blinded human judgments (cell-stratified sampling with calibration weights). Two frontier LLMs benchmarked on the same records. Vendor list price quoted: $0.042 per million input tokens, no output charge (accessed 2026-09-17; "quoted rather than endorsed"); realised cost $0.154 per 1,000 narratives; spend governed by schema size, not narrative length. The developer "has published no calibration metrics" per the authors.
+
+## Findings relevant to us (verified in the text I read)
+- Ranking is good, level is wrong: against human labels F1 0.908 (one frontier model +0.059, the other indistinguishable). Calibration against the human reference is REJECTED: pooled ECE 0.0231 (cluster-bootstrap CI [0.0212, 0.0245]), Brier 0.0045 (skill score 0.828), Spiegelhalter statistic -5.3; calibration slope 1.63 (above 1: probabilities not extreme enough, "hedges toward the middle", opposite of the usual over-confidence of neural classifiers); mean probability 4.8% vs weighted base rate 2.7% (over-states prevalence by about 80% relative; intercept -0.82). Ranking is unaffected because it is invariant to monotone transformations, hence the remedy is RECALIBRATION, not retraining.
+- Recalibration works with few labels and must be done per variable: pooled out-of-fold ECE 0.0231 -> 0.0069 (Platt) and 0.0069 (isotonic), a factor of 3.3 (Platt CI [0.0045, 0.0112]); slope 1.63 -> 0.97. Fit on half of the narratives, score on the other half, 50 repeats in both directions; split by NARRATIVE (cluster), not by judgment pair, to avoid fitting on records it is scored against.
+- Output grid: Jev returns probabilities on a discrete grid of at most 100 levels (0.01 to 1.00 in steps of 0.01); across 2.4 million answers the value 0 never occurred and 1 occurred twice; this was undocumented by the developer. For rare variables most items sit at the grid floor 0.01, which puts a lower bound on attainable ECE (their grid theorem); they therefore use the exact grid ECE (grouping by attainable value) instead of binned ECE. Probabilities pile up at both ends: the 0.3-0.7 band holds under 3% of narratives per variable.
+- "Calibration varies by model rather than by paradigm, so each model must be audited": one frontier arm was calibrated, the other not.
+- Remark (their literature review): LLM extraction depends heavily on prompt construction, and prompt architecture can induce order and label biases; the typed interface fixes output validity but they explicitly did NOT test whether option order or criteria wording move the probabilities.
+
+## Why it matters for us
+- Independent evidence on the same model family: probability OUTPUTS OF DECISION MODELS ARE NOT TRUSTWORTHY AS DELIVERED; recalibrate on target-domain labels and test on disjoint clusters. Matches Decider's own warnings. (Different model: do not assume Decider shows the same slope pattern.)
+- Methodological templates we can reuse: (a) cluster-aware splits; (b) Platt vs isotonic out-of-fold with repeated 50/50 splits and bootstrap CIs; (c) exact/grid ECE or equal-mass ECE with CIs for coarse probability outputs; (d) Brier skill score; (e) report calibration slope and intercept (calibration-in-the-large) separately.
+- Decider's output precision: README examples show 3-4 decimals; we must check for grid effects.
+- Their open question (does wording/order change probabilities?) is the one our GEPA wording experiment would address.

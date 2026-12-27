@@ -1,0 +1,12 @@
+# Local recovery top-level dependencies. Full installed snapshot: requirements-recovery.lock.txt
+numpy==2.5.4
+scikit-learn==1.10.0
+matplotlib==3.11.2
+python-docx==1.2.0
+python-pptx==1.0.2
+pypdf==7.3.1
+pytest==9.2.0
+datasets==5.2.0
+# Existing offline model tooling retained, not used for generation during recovery:
+torch==2.14.1+cpu
+transformers==5.19.0

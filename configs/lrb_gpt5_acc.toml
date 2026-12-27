@@ -1,0 +1,6 @@
+compact = "data/llmrouterbench_compact.jsonl"
+features = "runs/lrb/logprob_qwen3-8b_20261024_154017.jsonl"
+cheap = "Qwen3-8B"
+expensive = "gpt-5"
+tolerances = [-0.005, 0.0, 0.005]
+seeds = [0, 1, 2, 3, 4]
