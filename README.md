@@ -6,6 +6,7 @@ This repository implements **`routerkit`** — a modular framework for cost-awar
 
 - **Phase 1 (`routerkit/`):** Two-tier cost-aware LLM routing and cascade escalation with finite-sample episode-level risk control (`LLMRouterBench`, `Qwen3-8B -> gpt-5`, 20 cheap/expensive model pairs).
 - **Phase 2 (`routerkit/agent/`):** High-Level Decision Model for multi-model and multi-tool agent scheduling, combining unified cost estimation (model + tool + KV-cache switching), semantic-token logprob uncertainty, Bayesian tool reliability tracking, episode-level betting risk control, and a 100% graph-free learned tool-regret estimator (`GraphFreeToolRegretModel`).
+- **Drop-In Proxy (`routerkit serve`):** OpenAI-compatible local HTTP routing proxy (`/v1/chat/completions`, `/v1/models`, `/stats`, `/health`) with built-in multi-model presets (`openai`, `openrouter`, `deepseek`, `hybrid-ollama-openai`, `hybrid-ollama-deepseek`) and live semantic-logprob + tool-loop escalation.
 
 ---
 
@@ -37,7 +38,8 @@ Source: [`runs_agent/costbench_edge_cloud_20261227_151301.md`](runs_agent/costbe
 |---|---|
 | `routerkit/` | Core routing package (Phase 1 signals, ranking, finite-sample betting bounds) |
 | `routerkit/agent/` | Phase 2 High-Level Decision Model (7 modules: cost, uncertainty, risk control, graph-free regret model, CostBench adapter, OpenAI-compatible backend) |
-| `tests_routerkit/` | Unit & integration test suite (**54 tests, 0 failures**) |
+| `routerkit/serve.py` & `cli.py` | Drop-in OpenAI-compatible multi-model routing proxy (`routerkit serve`, `routerkit presets`) |
+| `tests_routerkit/` | Unit & integration test suite (**59 tests, 0 failures**) |
 | `experiments/` | Reproducible experiment scripts (`agent_multimodel_lrb.py`, `agent_costbench_real.py`, Phase 1 scripts, `CARDS.md`) |
 | `runs_agent/`, `runs_lrb/`, `runs_e0/` | Primary experiment output tables |
 | `thesis/` | Reproducible figure scripts (`make_agent_figures.py`, `make_fig4_4.py`), verified figures (`thesis/figures/`), and BibTeX references (`references.bib`) |
@@ -46,19 +48,49 @@ Source: [`runs_agent/costbench_edge_cloud_20261227_151301.md`](runs_agent/costbe
 
 ---
 
-## Quick Start
+## Quick Start — Try `routerkit serve` with Your Own API Key
 
-### 1. Environment & Unit Tests
+### 1. Install
 ```bash
-python -m venv .venv
-# Activate virtual environment, then install dependencies:
-pip install -r requirements-recovery.lock.txt
+git clone https://github.com/turgutino/course-project.git
+cd course-project
+pip install -e .
+```
 
-# Run all 54 unit tests:
+### 2. Start the Multi-Model Routing Proxy
+Use a single **OpenAI**, **OpenRouter**, **DeepSeek**, or **Hybrid Ollama + Cloud** key:
+```bash
+# See all built-in model tiers & prices
+routerkit presets
+
+# Example 1: OpenAI multi-model pool (gpt-4o-mini -> gpt-4.1-mini -> gpt-4.1)
+export OPENAI_API_KEY="sk-..."
+routerkit serve --preset openai --port 8000
+
+# Example 2: Hybrid local RTX/Ollama ($0) -> OpenAI Cloud
+routerkit serve --preset hybrid-ollama-openai --port 8000
+```
+
+### 3. Point Any OpenAI SDK or Agent at `http://127.0.0.1:8000/v1`
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="local-routerkit")
+resp = client.chat.completions.create(
+    model="routerkit-auto",
+    messages=[{"role": "user", "content": "Explain binary search in 2 sentences."}],
+)
+print(resp.choices[0].message.content)
+# Check live savings & model breakdown at http://127.0.0.1:8000/stats
+```
+Every response includes observability headers (`X-RouterKit-Selected-Model`, `X-RouterKit-Confidence`, `X-RouterKit-Escalated`, `X-RouterKit-Reason`, `X-RouterKit-Saved-USD`).
+
+### 4. Run All 59 Unit & Proxy Integration Tests
+```bash
 python tests_routerkit/run_all3.py
 ```
 
-### 2. Reproducing Phase 2 Experiments & Figures
+### 5. Reproducing Phase 2 Experiments & Figures
 - **External data (not tracked in Git due to size):**
   - Place `llmrouterbench_compact.jsonl` under `data/` for `M1` (`experiments/agent_multimodel_lrb.py`).
   - Clone `JiayuJeff/CostBench` into `external/costbench` for `M2`/`M3` (`experiments/agent_costbench_real.py`).

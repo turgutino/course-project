@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "routerkit"
+version = "0.2.0"
+description = "Cost-aware & uncertainty-calibrated High-Level Decision Model and OpenAI-compatible routing proxy for LLM agents."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Turgut Sofuyev", email = "turgut.sofuyev@gmail.com" },
+]
+dependencies = [
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "httpx>=0.27",
+    "openai>=1.40",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+routerkit = "routerkit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["routerkit*"]
